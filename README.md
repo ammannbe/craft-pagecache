@@ -187,6 +187,12 @@ Warm the cache of all entries with URL's:
 php craft pagecache/cache
 ```
 
+Generate the cache of the given pages right away, without the queue (comma-separated absolute URLs, e.g. the most important pages after a deploy; exit code 1 if a page failed):
+
+```bash
+php craft pagecache/cache/generate-urls "https://example.com/,https://example.com/contact"
+```
+
 Refresh the pages of entries whose post or expiry date passed (see [Dependency tracking](#dependency-tracking)):
 
 ```bash

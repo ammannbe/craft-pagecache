@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.4.0 - 2026-12-04
+
+### Added
+
+- Console command `pagecache/cache/generate-urls`: generates the cache of the given absolute URLs right away (no queue), e.g. the priority pages after a deploy
+
 ## 2.3.2 - 2026-11-14
 
 ### Fixed

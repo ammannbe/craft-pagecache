@@ -14,6 +14,7 @@ namespace suhype\pagecache\services;
 use Craft;
 use craft\base\Element;
 use craft\elements\Entry;
+use GuzzleHttp\Pool;
 use suhype\pagecache\PageCache;
 use suhype\pagecache\records\PageCacheRecord;
 
@@ -111,6 +112,89 @@ class CreateCacheService extends PageCacheService
         $this->queuePages($pages);
 
         return true;
+    }
+
+    /**
+     * Generate the cache of the given absolute URLs right away (no queue), e.g. the most important pages
+     * after a deploy. The site request writes the cache file, existing caches are replaced.
+     *
+     * @param string[] $urls absolute URLs of the sites
+     * @return array{generated: string[], failed: string[], skipped: string[]}
+     */
+    public function generateUrls(array $urls): array
+    {
+        $result = ['generated' => [], 'failed' => [], 'skipped' => []];
+        $requests = [];
+
+        foreach (array_unique(array_filter(array_map('trim', $urls), 'strlen')) as $url) {
+            $generateUrl = $this->resolveGenerateUrl($url);
+            if ($generateUrl === null) {
+                $result['skipped'][] = $url;
+                continue;
+            }
+
+            $requests[$url] = $generateUrl;
+        }
+
+        if (empty($requests)) {
+            return $result;
+        }
+
+        $client = $this->createGenerateClient();
+        $headers = $this->getGenerateHeaders();
+        $keys = array_keys($requests);
+        $generators = function () use ($client, $requests, $headers) {
+            foreach ($requests as $generateUrl) {
+                yield fn() => $client->getAsync($generateUrl, ['headers' => $headers]);
+            }
+        };
+
+        $pool = new Pool($client, $generators(), [
+            'concurrency' => max(1, PageCache::$plugin->settings->generateConcurrency),
+            'fulfilled' => function ($response, $index) use ($keys, &$result) {
+                $result['generated'][] = $keys[$index];
+            },
+            'rejected' => function ($reason, $index) use ($keys, &$result) {
+                $message = $reason instanceof \Throwable ? $reason->getMessage() : (string) $reason;
+                Craft::warning("Page Cache could not generate \"{$keys[$index]}\": {$message}", 'pagecache');
+                $result['failed'][] = $keys[$index];
+            },
+        ]);
+
+        $pool->promise()->wait();
+
+        return $result;
+    }
+
+    /**
+     * Generate URL for an absolute URL of one of the sites, null if no site matches
+     */
+    private function resolveGenerateUrl(string $url): ?string
+    {
+        $matchedSite = null;
+        $matchedBase = '';
+
+        foreach (Craft::$app->getSites()->getAllSites(true) as $site) {
+            $base = rtrim((string) $site->getBaseUrl(), '/');
+            if ($base === '' || !str_starts_with($url, $base) || strlen($base) <= strlen($matchedBase)) {
+                continue;
+            }
+
+            // "https://x.ch" must not match "https://x.ch.evil.com"
+            $rest = substr($url, strlen($base));
+            if ($rest !== '' && !in_array($rest[0], ['/', '?'], true)) {
+                continue;
+            }
+
+            $matchedSite = $site;
+            $matchedBase = $base;
+        }
+
+        if (!$matchedSite) {
+            return null;
+        }
+
+        return $this->getGenerateUrl($matchedSite, substr($url, strlen($matchedBase)));
     }
 
     public function createFromSiteRequest(Element $element, ?string $query, string $html): bool

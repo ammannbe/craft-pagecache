@@ -146,22 +146,7 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
 
     private function createClient(): Client
     {
-        $settings = PageCache::$plugin->settings;
-
-        $config = [
-            'timeout' => $settings->generateTimeout,
-            'connect_timeout' => 10,
-            'headers' => [
-                'User-Agent' => 'Craft Page Cache',
-            ],
-        ];
-
-        if ($auth = $settings->getGenerateAuth()) {
-            $config['auth'] = $auth;
-        }
-
-        // Respects config/guzzle.php (e.g. proxy, verify)
-        return Craft::createGuzzleClient($config);
+        return PageCache::$plugin->pageCacheService->createGenerateClient();
     }
 
     /**

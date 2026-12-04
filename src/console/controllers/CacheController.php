@@ -79,6 +79,26 @@ class CacheController extends Controller
     }
 
     /**
+     * Generate the cache of the given URLs right away (comma-separated absolute URLs, no queue)
+     *
+     * @param string $urls
+     * @return int
+     */
+    public function actionGenerateUrls(string $urls)
+    {
+        $result = PageCache::$plugin->createCacheService->generateUrls(explode(',', $urls));
+
+        Console::output(sprintf(
+            'Generated %d page(s), %d failed, %d skipped (unknown site).',
+            count($result['generated']),
+            count($result['failed']),
+            count($result['skipped'])
+        ));
+
+        return empty($result['failed']) ? ExitCode::OK : ExitCode::UNSPECIFIED_ERROR;
+    }
+
+    /**
      * Refresh already existing page cache
      *
      * @return int

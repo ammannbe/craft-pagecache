@@ -23,6 +23,7 @@ use craft\models\Site;
 use craft\base\Component;
 use craft\elements\Entry;
 use craft\queue\Queue as CraftQueue;
+use GuzzleHttp\Client;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 use suhype\pagecache\db\Table;
@@ -574,6 +575,29 @@ class PageCacheService extends Component
         $url = rtrim($baseUrl, '/') . '/' . ltrim($url, '/');
 
         return $url . (str_contains($url, '?') ? '&' : '?') . self::GENERATE_PARAM . '=1';
+    }
+
+    /**
+     * HTTP client for the requests that generate pages (queue job and console command)
+     */
+    public function createGenerateClient(): Client
+    {
+        $settings = PageCache::$plugin->settings;
+
+        $config = [
+            'timeout' => $settings->generateTimeout,
+            'connect_timeout' => 10,
+            'headers' => [
+                'User-Agent' => 'Craft Page Cache',
+            ],
+        ];
+
+        if ($auth = $settings->getGenerateAuth()) {
+            $config['auth'] = $auth;
+        }
+
+        // Respects config/guzzle.php (e.g. proxy, verify)
+        return Craft::createGuzzleClient($config);
     }
 
     /**
