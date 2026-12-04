@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.4.1 - 2026-12-04
+
+### Fixed
+
+- The template optimization “`{% cache %}` tag” no longer reports tags that are skipped on pages cached by the page cache (e.g. `{% cache unless pageCacheEnabled %}`)
+
 ## 2.4.0 - 2026-12-04
 
 ### Added

@@ -111,7 +111,7 @@ After updating to 2.3, the existing caches are generated again once, so their de
 
 Limitations:
 
-- Content inside `{% cache %}` tags is not tracked when Craft serves it from its template cache (no queries run). Avoid `{% cache %}` on cached pages, or refresh the pages with `craft.pagecache.tags()` and the tag actions.
+- Content inside `{% cache %}` tags is not tracked when Craft serves it from its template cache (no queries run). Avoid `{% cache %}` on cached pages (tags with `unless pageCacheEnabled` or `if not pageCacheEnabled` are not reported by the template optimizations), or refresh the pages with `craft.pagecache.tags()` and the tag actions.
 - Queries restricted by custom conditions (e.g. `.andWhere()`, relation fields) are not stored as queries; the elements they return are tracked.
 - Globals are not tracked, see **When globals are saved**.
 

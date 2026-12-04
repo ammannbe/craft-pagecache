@@ -85,7 +85,7 @@ class TemplateAuditService extends Component
     /**
      * Template patterns: id => [regex, level]
      *
-     * @return array<string, array{pattern: string, level: string}>
+     * @return array<string, array{pattern: string, level: string, except?: string}>
      */
     private function patterns(): array
     {
@@ -93,7 +93,12 @@ class TemplateAuditService extends Component
             // csrfInput() without async: true
             'csrfInput' => ['pattern' => '/csrfInput\((?![^)]*async\s*:\s*true)[^)]*\)/', 'level' => 'warning'],
             'csrfToken' => ['pattern' => '/\b(csrfToken|getCsrfToken\s*\()/', 'level' => 'warning'],
-            'cacheTag' => ['pattern' => '/\{%-?\s*cache\b/', 'level' => 'info'],
+            // Not reported if the tag is skipped on pages cached by the page cache (`unless pageCacheEnabled`, `if not pageCacheEnabled`)
+            'cacheTag' => [
+                'pattern' => '/\{%-?\s*cache\b/',
+                'except' => '/\{%-?\s*cache\b[^%]*\b(unless|if\s+not)\b[^%]*pagecache/i',
+                'level' => 'info',
+            ],
             // Only inside Twig tags, so texts like "Book now." don't match
             'random' => ['pattern' => '/\{[{%][^}]*(RAND(OM)?\s*\(|\|\s*shuffle\b|\brandom\s*\()/i', 'level' => 'info'],
             'now' => ['pattern' => '/\{[{%][^}]*(\bnow\b|["\']now["\'])/', 'level' => 'info'],
@@ -202,7 +207,10 @@ class TemplateAuditService extends Component
                 }
 
                 foreach ($rules as $id => $rule) {
-                    if (count($matches[$id] ?? []) < self::MAX_MATCHES && preg_match($rule['pattern'], $line)) {
+                    if (count($matches[$id] ?? []) < self::MAX_MATCHES
+                        && preg_match($rule['pattern'], $line)
+                        && !(isset($rule['except']) && preg_match($rule['except'], $line))
+                    ) {
                         $matches[$id][] = [
                             'file' => $relative,
                             'line' => $index + 1,
