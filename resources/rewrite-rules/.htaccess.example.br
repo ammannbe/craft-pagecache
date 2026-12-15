@@ -1,3 +1,9 @@
+<IfModule mod_headers.c>
+    # Revalidate cached HTML in the browser.
+    Header set Cache-Control "no-cache" env=PAGECACHE
+    Header set Cache-Control "no-cache" env=REDIRECT_PAGECACHE
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -11,14 +17,14 @@
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} \bbr\b
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br [L]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br [L,E=PAGECACHE:1]
 
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} \bbr\b
     RewriteCond %{QUERY_STRING} ^$
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br [L]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br [L,E=PAGECACHE:1]
 
     RewriteRule \.html\.br$ - [T=text/html,E=no-brotli:1]
 

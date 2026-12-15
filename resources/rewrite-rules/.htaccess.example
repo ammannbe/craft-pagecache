@@ -1,3 +1,9 @@
+<IfModule mod_headers.c>
+    # Revalidate cached HTML in the browser.
+    Header set Cache-Control "no-cache" env=PAGECACHE
+    Header set Cache-Control "no-cache" env=REDIRECT_PAGECACHE
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -8,13 +14,13 @@
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html [L]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html [L,E=PAGECACHE:1]
 
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{QUERY_STRING} ^$
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html [L]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html [L,E=PAGECACHE:1]
 
     [...] # Send would-be 404 requests to Craft
 </IfModule>

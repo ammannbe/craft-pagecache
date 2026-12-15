@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- The Apache rewrite examples send `Cache-Control: no-cache` for pages served from the cache, so browsers revalidate them (ETag, 304) instead of guessing the freshness from `Last-Modified`
+
 ## 2.4.1 - 2026-12-04
 
 ### Fixed

@@ -71,6 +71,8 @@ The examples skip the cache for requests with a `CraftSessionId` cookie, so logg
 
 The queue job requests pages with a `pagecache-generate` query parameter, so the rewrite rules don't serve the old cached file (the plugin removes the parameter before rendering, the secret token is sent as header). Keep the rule that only serves the cache without query string (`RewriteCond %{QUERY_STRING} ^$`).
 
+Cached pages are served by the web server without PHP, so they carry no `Cache-Control` header and browsers would guess the freshness from `Last-Modified`. The Apache examples therefore flag the served file (`E=PAGECACHE:1`) and send `Cache-Control: no-cache`: browsers keep the page but revalidate it with the `ETag` (answer 304). The nginx example doesn't set a header. Long cache lifetimes for images and other assets are only safe when their URLs change with the file, e.g. Craft's `revAssetUrls` config setting (`?v=…`).
+
 ## Using Page Cache
 
 - Go to _Settings_ → _Page Cache_
@@ -141,7 +143,7 @@ These pages are never cached automatically:
 
 `Cache-Control` headers (e.g. `{% header "Cache-Control: no-cache" %}`) only control browsers and proxies, **not** the page cache: the page is still cached on the server. Use `craft.pagecache.exclude()` to exclude a page.
 
-Note that cached pages are served without the headers of the template, by the web server (rewrite rules) or by the plugin. If browsers must not cache a page, also set the `Cache-Control` header for cached pages in the web server configuration (e.g. for the `pagecache` folder).
+Note that cached pages are served without the headers of the template, by the web server (rewrite rules) or by the plugin. If browsers must not cache a page, also set the `Cache-Control` header for cached pages in the web server configuration (the Apache rewrite examples already send `no-cache`, see “Add rewrite rules”).
 
 ## Delete Page Caches
 
