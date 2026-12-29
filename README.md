@@ -1,5 +1,7 @@
 # Page Cache plugin for Craft CMS
 
+> **Moved:** this plugin is now [HOMM Page Cache](https://github.com/HOMMinteractive/hommpagecache) (`homm/hommpagecache`). Version 2.5.0 of this package requires the new one and the installed plugin is renamed automatically. No further 2.x releases.
+
 Simple but useful Page Cache Plugin.
 
 With this plugin you can create static HTML files of your entries.

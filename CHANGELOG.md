@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.5.0 - Unreleased
+
+### Changed
+
+- The plugin is now HOMM Page Cache (`homm/hommpagecache`, handle `hommpagecache`). This release only requires the new package: when Craft loads the plugins for the first time, `homm/hommpagecache` renames the installed plugin, its project config entry, permissions and database tables, the cached pages and settings are kept. Replace `suhype/craft-pagecache` with `homm/hommpagecache` in `composer.json` afterwards (see https://github.com/HOMMinteractive/hommpagecache)
+
 ## Unreleased
 
 ### Changed
